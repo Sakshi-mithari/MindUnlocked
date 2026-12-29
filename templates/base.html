@@ -1,0 +1,13 @@
+{% load static %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}MindUnlocked — Stories worth sharing{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head><body>
+<header class="topbar"><a class="brand" href="{% url 'home' %}">MindUnlocked<span>.</span></a>
+<nav><a href="{% url 'home' %}">Explore</a>{% if user.is_authenticated %}<a href="{% url 'article_create' %}">Write</a><a href="{% url 'dashboard' %}">Dashboard</a><a href="{% url 'bookmarks' %}">Bookmarks</a><a href="{% url 'profile' user.username %}">Profile</a><form class="inline" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="navbutton">Log out</button></form>{% else %}<a href="{% url 'login' %}">Log in</a><a class="button small" href="{% url 'register' %}">Get started</a>{% endif %}</nav></header>
+{% if messages %}<div class="messages">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+{% block content %}{% endblock %}
+<footer><span>MindUnlocked.</span><p>Ideas grow when they are shared.</p></footer>
+</body></html>

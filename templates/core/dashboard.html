@@ -1,0 +1,870 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Center — MindUnlocked{% endblock %}
+
+{% block content %}
+
+{% if dashboard_role == "admin" %}
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <a href="{% url 'home' %}" class="admin-brand">
+            MindUnlocked<span>.</span>
+        </a>
+
+        <p class="admin-sidebar-label">WORKSPACE</p>
+
+        <a href="{% url 'dashboard' %}"
+           class="admin-nav {% if admin_page == 'overview' %}active{% endif %}">
+            ⌂ Overview
+        </a>
+
+        <a href="{% url 'admin_members' %}"
+           class="admin-nav {% if admin_page == 'members' %}active{% endif %}">
+            ♙ Members
+        </a>
+
+        <a href="{% url 'admin_approvals' %}"
+           class="admin-nav {% if admin_page == 'approvals' %}active{% endif %}">
+            ✓ Author Approvals
+        </a>
+
+        <a href="{% url 'admin_articles' %}"
+           class="admin-nav {% if admin_page == 'articles' %}active{% endif %}">
+            ▤ Article Library
+        </a>
+
+        <a href="{% url 'admin_engagement' %}"
+           class="admin-nav {% if admin_page == 'engagement' %}active{% endif %}">
+            ♡ Engagement
+        </a>
+
+        <div class="admin-sidebar-bottom">
+            <p>Logged in as</p>
+            <strong>{{ user.username }}</strong>
+            <a href="{% url 'admin:index' %}">Open Django Admin ↗</a>
+            <a href="{% url 'home' %}">Visit Website ↗</a>
+        </div>
+
+    </aside>
+
+    <main class="admin-main">
+
+        <header class="admin-header">
+
+            <div>
+                <p class="eyebrow">MINDUNLOCKED / ADMINISTRATION</p>
+                <h1>Control Center</h1>
+                <p>Manage your community, stories and engagement.</p>
+            </div>
+
+            <div class="admin-user">
+                <span class="admin-avatar">A</span>
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </header>
+
+        <!-- OVERVIEW PAGE -->
+
+        {% if admin_page == "overview" %}
+
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <p class="eyebrow">AT A GLANCE</p>
+                    <h2>Platform Overview</h2>
+                </div>
+                <span class="admin-date">Live database totals</span>
+            </div>
+
+            <div class="admin-stat-grid">
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">♙</span>
+                    <p>Total Members</p>
+                    <h3>{{ total_users }}</h3>
+                    <small>Registered accounts</small>
+                </div>
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">✎</span>
+                    <p>Total Authors</p>
+                    <h3>{{ total_authors }}</h3>
+                    <small>{{ approved_authors }} approved</small>
+                </div>
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">▤</span>
+                    <p>Total Articles</p>
+                    <h3>{{ total_articles }}</h3>
+                    <small>{{ published_articles }} published</small>
+                </div>
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">♡</span>
+                    <p>Total Likes</p>
+                    <h3>{{ total_likes }}</h3>
+                    <small>Across all articles</small>
+                </div>
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">☷</span>
+                    <p>Total Comments</p>
+                    <h3>{{ total_comments }}</h3>
+                    <small>Community discussions</small>
+                </div>
+
+                <div class="admin-stat-card">
+                    <span class="stat-icon">◷</span>
+                    <p>Pending Authors</p>
+                    <h3>{{ pending_authors }}</h3>
+                    <small>Awaiting approval</small>
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- MEMBERS PAGE -->
+
+        {% if admin_page == "members" %}
+
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <p class="eyebrow">COMMUNITY</p>
+                    <h2>Member Directory</h2>
+                </div>
+                <span class="admin-count">{{ total_users }} members</span>
+            </div>
+    <form method="GET" action="{% url 'admin_members' %}" class="member-filters">
+
+    <input
+        type="text"
+        name="q"
+        placeholder="Search username, email or name..."
+        value="{{ search }}"
+    >
+
+    <select name="role">
+        <option value="">All Members</option>
+
+        <option value="reader"
+            {% if selected_role == "reader" %}selected{% endif %}>
+            Readers
+        </option>
+
+        <option value="author"
+            {% if selected_role == "author" %}selected{% endif %}>
+            Authors
+        </option>
+    </select>
+
+    <button type="submit" class="button">Search</button>
+
+    <a href="{% url 'admin_members' %}" class="button secondary">
+        Reset
+    </a>
+
+</form>
+            <div class="admin-table-wrap">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Email</th>
+                            <th>Account Type</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        
+                        {% for member in members %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ member.user.username }}</strong>
+                                <small class="table-subtext">
+                                    {{ member.user.get_full_name|default:"MindUnlocked member" }}
+                                </small>
+                            </td>
+
+                            <td>{{ member.user.email|default:"—" }}</td>
+
+                            <td>
+                                <span class="role-tag">
+                                    {% if member.user.is_staff or member.user.is_superuser %}
+                                        Admin
+                                    {% else %}
+                                        {{ member.get_role_display }}
+                                    {% endif %}
+                                </span>
+                            </td>
+
+                            <td>{{ member.user.date_joined|date:"M d, Y" }}</td>
+
+                            <td>
+                                {% if member.user.is_staff or member.user.is_superuser %}
+                                    <span class="status-tag approved">Administrator</span>
+
+                                {% elif member.role == "author" %}
+
+                                    {% if member.author_approved %}
+                                        <span class="status-tag approved">Approved</span>
+                                    {% else %}
+                                        <span class="status-tag pending">Pending</span>
+                                    {% endif %}
+
+                                {% else %}
+                                    <span class="status-tag reader-status">Active Reader</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5">No member profiles found.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- AUTHOR APPROVALS PAGE -->
+
+        {% if admin_page == "approvals" %}
+
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <p class="eyebrow">AUTHOR MANAGEMENT</p>
+                    <h2>Author Approvals</h2>
+                </div>
+
+                <span class="status-tag pending">
+                    {{ pending_authors }} pending
+                </span>
+            </div>
+
+            <div class="admin-table-wrap">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Author</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                            <th>Approval</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for member in members %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ member.user.username }}</strong>
+                            </td>
+
+                            <td>{{ member.user.email|default:"—" }}</td>
+
+                            <td>{{ member.user.date_joined|date:"M d, Y" }}</td>
+
+                            <td>
+
+                                {% if member.author_approved %}
+                                    <span class="status-tag approved">Approved</span>
+                                {% else %}
+                                    <span class="status-tag pending">Pending</span>
+                                {% endif %}
+
+                            </td>
+
+                            
+                    <td>
+                        {% if not member.author_approved %}
+
+                            <form method="POST" action="{% url 'admin_approvals' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="author_id" value="{{ member.pk }}">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="button">
+                                    Approve
+                                </button>
+                            </form>
+
+                            <form method="POST" action="{% url 'admin_approvals' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="author_id" value="{{ member.pk }}">
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="button secondary">
+                                    Reject
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <span class="status-tag approved">Already Approved</span>
+                        {% endif %}
+                    </td>
+
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="5">No authors registered yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- ARTICLE LIBRARY PAGE -->
+
+        {% if admin_page == "articles" %}
+
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <p class="eyebrow">CONTENT MANAGEMENT</p>
+                    <h2>Article Library</h2>
+                </div>
+
+                <span class="admin-count">{{ total_articles }} articles</span>
+            </div>
+
+            <div class="admin-table-wrap">
+
+                <table class="admin-table">
+
+                    <thead>
+                        <tr>
+                            <th>Article</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Likes</th>
+                            <th>Comments</th>
+                            <th>Published</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for article in articles %}
+
+                        <tr>
+
+                            <td>
+                                <a class="admin-article-title"
+                                   href="{% url 'article_detail' article.slug %}">
+                                    {{ article.title }}
+                                </a>
+                            </td>
+
+                            <td>{{ article.author.username }}</td>
+
+                            <td>{{ article.category|default:"Uncategorized" }}</td>
+
+                            <td>
+                                {% if article.status == "published" %}
+                                    <span class="status-tag approved">Published</span>
+                                {% else %}
+                                    <span class="status-tag pending">Draft</span>
+                                {% endif %}
+                            </td>
+
+                            <td>♡ {{ article.like_count }}</td>
+                            <td>☷ {{ article.comment_count }}</td>
+
+                            <td>
+                                {% if article.published_at %}
+                                    {{ article.published_at|date:"M d, Y" }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">No articles have been created yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- ENGAGEMENT PAGE -->
+
+        {% if admin_page == "engagement" %}
+
+        <section class="admin-section">
+
+            <div class="admin-section-heading">
+                <div>
+                    <p class="eyebrow">COMMUNITY ACTIVITY</p>
+                    <h2>Recent Engagement</h2>
+                </div>
+            </div>
+
+            <div class="admin-engagement-grid">
+
+                <div class="admin-panel">
+
+                    <h3>Recent Likes</h3>
+
+                    {% for like in recent_likes %}
+
+                    <div class="activity-item">
+
+                        <span class="activity-icon like-icon">♡</span>
+
+                        <div>
+                            <strong>{{ like.user.username }}</strong>
+
+                            <p>
+                                liked
+                                <a href="{% url 'article_detail' like.article.slug %}">
+                                    {{ like.article.title }}
+                                </a>
+                            </p>
+
+                            <small>
+                                {{ like.created_at|date:"M d, Y · h:i A" }}
+                            </small>
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+                    <p class="empty-activity">No likes yet.</p>
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="admin-panel">
+
+                    <h3>Recent Comments</h3>
+
+                    {% for comment in recent_comments %}
+
+                    <div class="activity-item">
+
+                        <span class="activity-icon comment-icon">☷</span>
+
+                        <div>
+                            <strong>{{ comment.user.username }}</strong>
+
+                            <p>
+                                commented on
+                                <a href="{% url 'article_detail' comment.article.slug %}">
+                                    {{ comment.article.title }}
+                                </a>
+                            </p>
+
+                            <blockquote>
+                                {{ comment.body|truncatechars:120 }}
+                            </blockquote>
+
+                            <small>
+                                {{ comment.created_at|date:"M d, Y · h:i A" }}
+                            </small>
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+                    <p class="empty-activity">No comments yet.</p>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <footer class="admin-footer">
+            MindUnlocked Administration · Ideas grow when they are shared.
+        </footer>
+
+    </main>
+
+</div>
+
+
+{% elif dashboard_role == "author" %}
+
+<div class="member-dashboard author-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="member-sidebar">
+
+        <a href="{% url 'home' %}" class="member-brand">
+            MindUnlocked<span>.</span>
+        </a>
+
+        <p class="member-sidebar-label">WORKSPACE</p>
+
+        <a href="{% url 'dashboard' %}" class="member-nav active">
+            <span>⌂</span> Overview
+        </a>
+
+        <a href="{% url 'author_dashboard' %}" class="member-nav">
+            <span>▤</span> My Stories
+        </a>
+
+        <a href="{% url 'article_create' %}" class="member-nav">
+            <span>＋</span> Write a Story
+        </a>
+
+        <a href="{% url 'home' %}" class="member-nav">
+            <span>⌕</span> Explore Articles
+        </a>
+
+        <div class="member-sidebar-bottom">
+            <div class="member-user-avatar">
+                {{ user.username|slice:":1"|upper }}
+            </div>
+
+            <div class="member-user-info">
+                <strong>{{ user.username }}</strong>
+                <small>Author</small>
+            </div>
+
+            <a href="{% url 'home' %}" class="member-visit-link">
+                Visit Website ↗
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="member-main">
+
+        <header class="member-topbar">
+            <div>
+                <p class="member-breadcrumb">WORKSPACE / OVERVIEW</p>
+                <h1>Your creative space.</h1>
+            </div>
+
+            <a href="{% url 'article_create' %}" class="member-primary-button">
+                + Write a Story
+            </a>
+        </header>
+
+        <section class="member-welcome">
+            <div>
+                <p class="member-welcome-label">WELCOME BACK, AUTHOR</p>
+
+                <h2>Hello, {{ user.username }}.</h2>
+
+                <p>
+                    Your ideas have a place here.
+                    Keep writing, sharing and inspiring others.
+                </p>
+            </div>
+
+            <div class="member-welcome-decoration">✦</div>
+        </section>
+
+        <section class="member-content-section">
+
+            <div class="member-section-heading">
+                <div>
+                    <p class="member-eyebrow">YOUR CREATIVE JOURNEY</p>
+                    <h2>Manage your writing</h2>
+                </div>
+            </div>
+
+            <div class="member-action-grid">
+
+                <a href="{% url 'author_dashboard' %}"
+                   class="member-action-card">
+
+                    <span class="member-action-icon">▤</span>
+
+                    <h3>My Stories</h3>
+
+                    <p>
+                        View, edit and manage your published stories
+                        and drafts.
+                    </p>
+
+                    <span class="member-card-link">Manage stories →</span>
+
+                </a>
+
+                <a href="{% url 'article_create' %}"
+                   class="member-action-card">
+
+                    <span class="member-action-icon">✎</span>
+
+                    <h3>Create a Story</h3>
+
+                    <p>
+                        Turn your thoughts and ideas into
+                        something worth sharing.
+                    </p>
+
+                    <span class="member-card-link">Start writing →</span>
+
+                </a>
+
+                <a href="{% url 'home' %}"
+                   class="member-action-card">
+
+                    <span class="member-action-icon">⌕</span>
+
+                    <h3>Explore Articles</h3>
+
+                    <p>
+                        Discover fresh perspectives and stories
+                        from other writers.
+                    </p>
+
+                    <span class="member-card-link">Explore now →</span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer class="member-footer">
+            MindUnlocked · Every idea has a story.
+        </footer>
+
+    </main>
+
+</div>
+
+
+{% elif dashboard_role == "pending_author" %}
+
+<main class="narrow">
+
+    <p class="eyebrow">AUTHOR APPLICATION</p>
+    <h1>Welcome, {{ user.username }}!</h1>
+    <h2>Approval Pending</h2>
+    <p>Your author account is waiting for administrator approval.</p>
+
+    <a class="button" href="{% url 'home' %}">
+        Explore Articles
+    </a>
+
+</main>
+
+
+{% else %}
+
+<div class="member-dashboard reader-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="member-sidebar">
+
+        <a href="{% url 'home' %}" class="member-brand">
+            MindUnlocked<span>.</span>
+        </a>
+
+        <p class="member-sidebar-label">WORKSPACE</p>
+
+        <a href="{% url 'dashboard' %}" class="member-nav active">
+            <span>⌂</span> Overview
+        </a>
+
+        <a href="{% url 'bookmarks' %}" class="member-nav">
+            <span>♡</span> My Bookmarks
+        </a>
+
+        <a href="{% url 'home' %}" class="member-nav">
+            <span>⌕</span> Explore Articles
+        </a>
+
+        <div class="member-sidebar-bottom">
+
+            <div class="member-user-avatar">
+                {{ user.username|slice:":1"|upper }}
+            </div>
+
+            <div class="member-user-info">
+                <strong>{{ user.username }}</strong>
+                <small>Reader</small>
+            </div>
+
+            <a href="{% url 'home' %}" class="member-visit-link">
+                Visit Website ↗
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="member-main">
+
+        <header class="member-topbar">
+            <div>
+                <p class="member-breadcrumb">WORKSPACE / OVERVIEW</p>
+                <h1>Your reading space.</h1>
+            </div>
+
+            <a href="{% url 'home' %}" class="member-primary-button">
+                Explore Stories
+            </a>
+        </header>
+
+        <section class="member-welcome">
+            <div>
+                <p class="member-welcome-label">WELCOME TO MINDUNLOCKED</p>
+
+                <h2>Hello, {{ user.username }}.</h2>
+
+                <p>
+                    Discover meaningful stories, explore new ideas
+                    and save the ones that stay with you.
+                </p>
+            </div>
+
+            <div class="member-welcome-decoration">✦</div>
+        </section>
+
+        <section class="member-content-section">
+
+            <div class="member-section-heading">
+                <div>
+                    <p class="member-eyebrow">YOUR READING JOURNEY</p>
+                    <h2>Make yourself at home</h2>
+                </div>
+            </div>
+
+            <div class="member-action-grid">
+
+                <a href="{% url 'home' %}"
+                   class="member-action-card">
+
+                    <span class="member-action-icon">⌕</span>
+
+                    <h3>Explore Articles</h3>
+
+                    <p>
+                        Discover thoughtful writing,
+                        fresh perspectives and new ideas.
+                    </p>
+
+                    <span class="member-card-link">Start exploring →</span>
+
+                </a>
+
+                <a href="{% url 'bookmarks' %}"
+                   class="member-action-card">
+
+                    <span class="member-action-icon">♡</span>
+
+                    <h3>My Bookmarks</h3>
+
+                    <p>
+                        Find all the stories you have
+                        saved for another day.
+                    </p>
+
+                    <span class="member-card-link">View bookmarks →</span>
+
+                </a>
+
+                <div class="member-action-card">
+
+                    <span class="member-action-icon">✎</span>
+
+                    <h3>Become an Author</h3>
+
+                    <p>
+                        Have an idea to share?
+                        Start your journey as a writer.
+                    </p>
+
+                    <form method="POST" action="{% url 'request_author' %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="member-card-button">
+                            Request to become an author →
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="member-footer">
+            MindUnlocked · Every idea has a story.
+        </footer>
+
+    </main>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

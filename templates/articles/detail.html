@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} — MindUnlocked{% endblock %}
+
+{% block content %}
+
+<main class="reading-page">
+
+    <!-- ARTICLE HEADER -->
+    <header class="reading-header">
+
+        <p class="eyebrow">
+            {% if article.category %}
+                {{ article.category.name }}
+            {% else %}
+                STORY
+            {% endif %}
+        </p>
+
+        <h1>{{ article.title }}</h1>
+
+        {% if article.subtitle %}
+            <p class="reading-subtitle">{{ article.subtitle }}</p>
+        {% endif %}
+
+        <div class="reading-author">
+
+            <div class="reading-author-avatar">
+                {{ article.author.username|first|upper }}
+            </div>
+
+            <div class="reading-author-info">
+                <a href="{% url 'profile' article.author.username %}">
+                    {{ article.author.username }}
+                </a>
+
+                <div class="reading-meta">
+                    <span>{{ article.published_at|date:"M d, Y" }}</span>
+                    <span>·</span>
+                    <span>{{ article.reading_minutes }} min read</span>
+                </div>
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- COVER IMAGE -->
+    {% if article.cover_image %}
+        <div class="reading-cover">
+            <img src="{{ article.cover_image.url }}" alt="{{ article.title }}">
+        </div>
+    {% endif %}
+
+    <!-- ARTICLE CONTENT -->
+    <article class="reading-content">
+        <div class="prose">
+            {{ article.content|linebreaks }}
+        </div>
+    </article>
+
+    <!-- ARTICLE ACTIONS -->
+    {% if user.is_authenticated and article.status == 'published' %}
+
+        <section class="reading-actions">
+
+            <form method="post" action="{% url 'like_toggle' article.slug %}">
+                {% csrf_token %}
+                <button class="button secondary" type="submit">
+                    ♡ Like · {{ article.likes.count }}
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'bookmark_toggle' article.slug %}">
+                {% csrf_token %}
+                <button class="button secondary" type="submit">
+                    ☆ Bookmark
+                </button>
+            </form>
+
+        </section>
+
+    {% endif %}
+
+    <!-- STORY MANAGEMENT -->
+    {% if user.is_authenticated %}
+        {% if user.is_staff or user.is_superuser or user == article.author %}
+
+            <section class="story-management">
+
+                <h3>Manage your story</h3>
+
+                <div class="story-management-buttons">
+
+                    <a class="button secondary"
+                       href="{% url 'article_edit' article.slug %}">
+                        Edit Story
+                    </a>
+
+                    <a class="button danger"
+                       href="{% url 'article_delete' article.slug %}">
+                        Delete Story
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+    {% endif %}
+
+    <!-- DISCUSSION -->
+    <section class="reading-discussion" id="discussion">
+
+        <div class="discussion-heading">
+            <p class="eyebrow">COMMUNITY</p>
+            <h2>Join the Discussion</h2>
+            <p>Share your thoughts and learn from other readers.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+
+            <form method="post"
+                  action="{% url 'comment_add' article.slug %}"
+                  class="discussion-form">
+
+                {% csrf_token %}
+
+                <textarea
+                    name="body"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="What are your thoughts?"
+                    required></textarea>
+
+                <button class="button" type="submit">
+                    Post Comment
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p class="discussion-login">
+                <a href="{% url 'login' %}">Log in</a>
+                to share your thoughts.
+            </p>
+
+        {% endif %}
+
+        <div class="comment-list">
+
+            {% for comment in article.comments.all %}
+
+                <div class="comment-card">
+
+                    <div class="comment-header">
+                        <strong>{{ comment.user.username }}</strong>
+                        <small>{{ comment.created_at|date:"M d, Y" }}</small>
+                    </div>
+
+                    <p>{{ comment.body|linebreaksbr }}</p>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-discussion">
+                    <p>No comments yet. Start the conversation!</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

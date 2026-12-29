@@ -1,0 +1,122 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Join MindUnlocked{% endblock %}
+
+{% block content %}
+
+<main class="auth-page register-page">
+
+    <!-- LEFT VISUAL SECTION -->
+    <section class="auth-visual register-visual">
+
+        <div class="auth-visual-overlay">
+
+            <span class="auth-brand">MindUnlocked<span>.</span></span>
+
+            <div class="auth-visual-content">
+                <p class="eyebrow">A SPACE FOR EVERY MIND</p>
+
+                <h1>
+                    Your ideas deserve
+                    <em>to be heard.</em>
+                </h1>
+
+                <p>
+                    Discover perspectives, share your stories
+                    and connect with curious minds.
+                </p>
+            </div>
+
+            <span class="auth-visual-footer">
+                READ · WRITE · CONNECT
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- RIGHT FORM SECTION -->
+    <section class="auth-form-section">
+
+        <div class="auth-form-container">
+
+            <p class="eyebrow">YOUR VOICE BELONGS HERE</p>
+
+            <h2>Create your account</h2>
+
+            <p class="auth-description">
+                Join a community where ideas and stories matter.
+            </p>
+
+            <form method="POST" class="auth-form">
+
+                {% csrf_token %}
+
+                {% if form.errors %}
+                    <div class="error-message">
+                        <strong>Please correct these errors:</strong>
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="auth-field">
+                    <label for="{{ form.username.id_for_label }}">
+                        Username
+                    </label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email address
+                    </label>
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.role.id_for_label }}">
+                        How would you like to join?
+                    </label>
+                    <div class="auth-role-field">
+                        {{ form.role }}
+                    </div>
+                    {{ form.role.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password1.id_for_label }}">
+                        Password
+                    </label>
+                    {{ form.password1 }}
+                    {{ form.password1.errors }}
+                </div>
+
+                <div class="auth-field">
+                    <label for="{{ form.password2.id_for_label }}">
+                        Confirm password
+                    </label>
+                    {{ form.password2 }}
+                    {{ form.password2.errors }}
+                </div>
+
+                <button type="submit" class="button auth-submit">
+                    Create account →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already a member?
+                <a href="{% url 'login' %}">Log in</a>
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<main class="narrow"><h1>Delete this story?</h1><p>{{ article.title }}</p><form method="post">{% csrf_token %}<button class="button danger">Yes, delete</button> <a href="{% url 'article_detail' article.slug %}">Cancel</a></form></main>{% endblock %}

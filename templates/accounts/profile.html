@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ author.username }} | MindUnlocked{% endblock %}
+
+{% block content %}
+
+<main class="wrap narrow author-profile-page">
+
+    <section class="author-profile-header">
+
+        <p class="eyebrow">AUTHOR PROFILE</p>
+
+        <div class="author-profile-avatar">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ author.username }}">
+            {% else %}
+                {{ author.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <h1>{{ author.get_full_name|default:author.username }}</h1>
+
+        <p class="author-username">@{{ author.username }}</p>
+
+        {% if profile.bio %}
+            <p class="lead">{{ profile.bio }}</p>
+        {% else %}
+            <p class="profile-muted">A curious mind with stories to share.</p>
+        {% endif %}
+
+        {% if profile.website %}
+            <a href="{{ profile.website }}" target="_blank" rel="noopener">
+                Visit Website ↗
+            </a>
+        {% endif %}
+
+        <div class="author-profile-stats">
+            <div>
+                <strong>{{ article_count }}</strong>
+                <span>Stories</span>
+            </div>
+
+            <div>
+                <strong>{{ followers_count }}</strong>
+                <span>Followers</span>
+            </div>
+
+            <div>
+                <strong>{{ following_count }}</strong>
+                <span>Following</span>
+            </div>
+        </div>
+
+        <div class="author-profile-actions">
+
+            {% if user == author %}
+                <a class="button small" href="{% url 'profile_edit' %}">
+                    Edit Profile
+                </a>
+
+            {% elif user.is_authenticated %}
+                <form method="post" action="{% url 'follow_toggle' author.username %}">
+                    {% csrf_token %}
+
+                    <button class="button small" type="submit">
+                        {% if is_following %}
+                            Unfollow
+                        {% else %}
+                            Follow Author
+                        {% endif %}
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <section class="author-stories-section">
+
+        <p class="eyebrow">EXPLORE THEIR WRITING</p>
+        <h2>Published Stories</h2>
+
+        <div class="author-story-list">
+
+            {% for article in articles %}
+
+                <article class="author-story-card">
+
+                    {% if article.category %}
+                        <p class="eyebrow">{{ article.category.name }}</p>
+                    {% endif %}
+
+                    <h3>
+                        <a href="{% url 'article_detail' article.slug %}">
+                            {{ article.title }}
+                        </a>
+                    </h3>
+
+                    {% if article.subtitle %}
+                        <p>{{ article.subtitle }}</p>
+                    {% endif %}
+
+                    <span class="profile-muted">
+                        {{ article.reading_minutes }} min read
+                    </span>
+
+                </article>
+
+            {% empty %}
+
+                <div class="panel">
+                    <h3>No stories published yet.</h3>
+                    <p>Check back later for new articles.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}

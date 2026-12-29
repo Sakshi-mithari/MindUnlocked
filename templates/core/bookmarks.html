@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<main class="wrap"><h1>Your bookmarks</h1>{% for item in bookmarks %}<p><a href="{% url 'article_detail' item.article.slug %}">{{ item.article.title }}</a></p>{% empty %}<p>No bookmarks yet.</p>{% endfor %}</main>{% endblock %}
